@@ -29,6 +29,16 @@ templated reminder. The business wanted an assistant that:
 Constraints: no access to the platform's backend, no Docker / containers, only FTP-deployed PHP on shared hosting,
 a fixed model budget per day, and the owner's system prompt must be used **verbatim**.
 
+## What kind of AI system is this
+
+- **Not RAG.** No embeddings or vector database: the whole curated sales playbook is in the system prompt on every call,
+  made cheap by prompt caching (cache-augmented generation). The model always sees every rule, price and objection script.
+- **An agent in the workflow sense, not an autonomous tool loop.** The model returns structured JSON (messages, button,
+  CRM fields, tags, hand-over); deterministic code validates it and executes it through the platform API.
+- **Tool use via MCP on the management side.** The owner's own Claude manages the assistant through MCP tools.
+
+Full breakdown with the stack by layer: [docs/technology.md](docs/technology.md)
+
 ## The idea in one picture
 
 ```mermaid
@@ -132,6 +142,8 @@ More in [docs/lessons-learned.md](docs/lessons-learned.md).
 
 PHP 8.1+ (no framework), official Anthropic PHP SDK, JSON-on-disk state with file locks, cron, the platform's REST API
 and webhooks, MCP (Streamable HTTP, JSON-RPC) with OAuth 2.1 + PKCE, Claude Sonnet as the conversational model.
+Techniques: long-context prompting with prompt caching (CAG, not RAG), structured output, context engineering, code-level
+guardrails, human-in-the-loop hand-over, scenario-based evaluation. See [docs/technology.md](docs/technology.md).
 
 ## Author
 
